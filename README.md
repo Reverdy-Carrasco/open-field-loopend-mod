@@ -1,5 +1,7 @@
 # loopend
 
+[![Ko-fi: tips welcome](https://img.shields.io/badge/Ko--fi-tips%20welcome-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/antinomicus)
+
 **Shift + STOP twice: the OP-1 Field's tape head goes to the loop's end.**
 
 TE's own shortcut goes to the loop's start: STOP on a stopped tape (a "double STOP" from play). Nothing of TE's goes to the loop's end. loopend adds that, as the mirror.
