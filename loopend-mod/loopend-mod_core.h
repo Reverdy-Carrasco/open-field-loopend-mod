@@ -1,60 +1,46 @@
 // loopend-mod_core.h: the gesture and the jump, with no word of the unit in it. loopend-mod.cpp hands it the unit (the Io
-// below: TE's words and two of TE's functions); loopend-mod_test.cpp hands it a model of TE's transport on a computer.
+// below: TE's words and two of TE's functions) and the live "STOP key held" bit read from the base's op1f_door_keys.
 //
-// The gesture: STOP twice WITHOUT shift, the two downs at most LE_WINDOW_MS apart, with no other key between.
-//   Shift + STOP is left to TE unchanged (grid-step on tape screen, nothing elsewhere).
-//   The first down is left to TE: on a rolling tape it stops the tape (TE's own STOP), on a stopped tape it seeks to the
-//   loop's in (TE's own double-STOP from idle). The second down within the window is ours:
-//     - a rolling tape (playing, recording) or an armed one is stopped by TE's own STOP function, as a plain STOP does;
-//       and at that down's up the record state goes from "stopping" to idle, which is all TE's own handler of STOP's
-//       up does (the up of a down we took comes to us, not to TE; left out, the state stays "stopping": a first
-//       build waited 108 frames for it, until the next plain STOP);
-//     - the frame function then puts the head at the loop's out with TE's set-position, once TE's record state is
-//       idle and the transport stands. It asks at most LE_TRIES frames, then gives up and says so.
-//   With REC held (record state 2, or 4: REC down while the tape plays) nothing is ours: TE's own STOP function
-//   neither stops nor seeks there, so both downs go to TE.
+// The gesture: hold STOP, press SHIFT. The mirror of TE's hold-SHIFT + press-STOP (which steps the tape grid). TE uses
+// the "hold STOP + arrow" family natively (STOP + <<: tape start, STOP + >>: tape end), but has no meaning for
+// "hold STOP + SHIFT", so the gesture is free. We implement it by reading the keyboard controller's live state through
+// the base's op1f_door_keys[]: on a SHIFT down we test whether STOP is currently held in the bitmap; if yes, we raise
+// `asked` so the frame function performs TE's set-position to the loop's out as soon as the transport stands and the
+// record state is idle. No window, no watch state — the test is a single-word read, the same mechanism TE itself uses
+// for its STOP + arrow seeks.
+//
+//   SHIFT + STOP (shift held then stop pressed) is left to TE unchanged (grid-step on tape screen, nothing elsewhere).
+//   The STOP down itself is left to TE unchanged — we never intercept it. The SHIFT down we observe is also left to TE
+//   (we don't consume it, so TE's shift-pressed state stays consistent).
+//   With REC held (record state 2, or 4: REC down while the tape plays) STOP is TE's affair and we don't fire.
+//
 // Where to: the loop's out, the loop on or off, as TE's own double STOP goes to the loop's in on or off. A loop of no
 // length (in == out, TE's "no loop") or a turned one: the end of the last clip; a tape with no clip: nowhere.
-// The timing window is 300 ms (shorter than the 400 ms of atticusmas's loopend) so a user tapping STOP twice slowly on
-// a stopped tape still gets TE's seek to the loop's in; only a quick tap (<= 300 ms) triggers our seek to the out.
 #ifndef LOOPEND_MOD_CORE_H
 #define LOOPEND_MOD_CORE_H
 typedef unsigned int le_u32;
-enum { LE_KEY_STOP = 35, LE_KEY_SHIFT = 38, LE_WINDOW_MS = 300, LE_TRIES = 120, LE_MAX_POS = 0xf23fa0 };
+enum { LE_KEY_STOP = 35, LE_KEY_SHIFT = 38, LE_TRIES = 120, LE_MAX_POS = 0xf23fa0 };
 // TE's record state: 0 idle, 1 stopping, 2 REC held, 3 6 recording, 4 recording with REC down
 // while the tape played, 5 armed, 7 8 playing
 static inline int le_rec_held(le_u32 rec) { return rec == 2u || rec == 4u; }
-static inline int le_rolling(le_u32 rec) { return rec >= 3u && rec <= 8u && rec != 4u; }
 
 struct LeState {
     // the key thread's
-    volatile le_u32 tap, tap_ms;                 // a first down seen, its time
     volatile le_u32 asked;                       // jumps asked for (the frame compares it with `done`)
-    volatile le_u32 stops;                       // TE's STOP called
     // the display thread's
     le_u32 done, tries;
     le_u32 jumps, gave_up, nowhere;
 };
 
-// A key or a knob event, on the thread that handles keys. `with_shift`: a key down with shift held. Answers 1 when the
-// event is ours (TE does not see it).
-// The up of a down we took (the base hands it to us and to nobody else): what TE's handler of STOP's up does.
-template <class Io> static void le_up(LeState&, Io& io, le_u32 key) {
-    if (key == (le_u32)LE_KEY_STOP && io.rec() == 1u) io.set_rec(0u);
-}
-template <class Io> static int le_event(LeState& s, Io& io, int is_key_down, int with_shift, le_u32 key, le_u32 now_ms) {
-    if (!is_key_down) { if (key != (le_u32)LE_KEY_SHIFT) s.tap = 0; return 0; }      // a turn between the two: not a double
-    if (key == (le_u32)LE_KEY_SHIFT) return 0;
-    if (key != (le_u32)LE_KEY_STOP || with_shift) { s.tap = 0; return 0; }           // shift held: TE's grid-step
-    const le_u32 rec = io.rec();
-    if (le_rec_held(rec)) { s.tap = 0; return 0; }                                    // REC held: TE's
-    if (s.tap && now_ms - s.tap_ms <= (le_u32)LE_WINDOW_MS) {
-        s.tap = 0;
-        if (le_rolling(rec)) { s.stops = s.stops + 1u; io.te_stop(); }
-        s.asked = s.asked + 1u;
-        return 1;
-    }
-    s.tap = 1; s.tap_ms = now_ms;
+// A key or a knob event, on the thread that handles keys. `stop_held`: STOP's bit in op1f_door_keys at this instant,
+// read by the caller. Answers 0 always (we observe, never consume).
+template <class Io> static int le_event(LeState& s, Io& io, int is_key_down, int with_shift, le_u32 key, int stop_held) {
+    if (!is_key_down) return 0;                                                       // ups and turns are not ours
+    if (with_shift) return 0;                                                         // SHIFT + X (not plain SHIFT) is TE's
+    if (key != (le_u32)LE_KEY_SHIFT) return 0;                                        // only the SHIFT key's down matters
+    if (!stop_held) return 0;                                                         // STOP must be physically held
+    if (le_rec_held(io.rec())) return 0;                                              // REC held: TE's
+    s.asked = s.asked + 1u;
     return 0;
 }
 

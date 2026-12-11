@@ -1,7 +1,7 @@
 {
-  "about": "loopend-mod: STOP twice within 0.3 s puts the tape's head at the loop's end. A variant of atticusmas's loopend without the shift key: the gesture is a plain quick double STOP, no modifier, no grid stepping. TE's own slow double STOP (the second after a pause on a stopped tape) still goes to the loop's in, so the two gestures coexist. Toggleable on/off from the PACKS settings (shift + COM, then T1), default on. From any screen; a playing or recording tape is stopped first by TE's own STOP. With no loop, to the end of the last clip. No page, no picture, no place of the firmware.",
+  "about": "loopend-mod: hold STOP, press SHIFT — the tape's head goes to the loop's end. The mirror of TE's hold-SHIFT + press-STOP (which steps the grid). Reads STOP's live hold bit from the base's op1f_door_keys[], the same bitmap TE itself uses for its STOP + <<, STOP + >> transport seeks. No window, no watch — a single-word read at the SHIFT down. From any screen; a playing or recording tape is stopped first by TE's own STOP. With no loop, to the end of the last clip. Toggleable on/off from PACKS (shift + COM, T1), default on. No page, no picture, no place of the firmware.",
   "name": "loopend-mod",
-  "version": 1,
+  "version": 2,
   "interface": 1,
   "build": "loopend_mod",
   "sources": ["loopend-mod/loopend-mod.cpp", "loopend-mod/loopend-mod_card.s"],
@@ -22,7 +22,7 @@
         "changed": null,
         "open": null,
         "options": [
-          {"name": "double-stop", "choices": null, "first": true, "category": "packs"}
+          {"name": "stop+shift", "choices": null, "first": true, "category": "packs"}
         ]
       }
     ]
