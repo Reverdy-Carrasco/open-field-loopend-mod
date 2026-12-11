@@ -1,9 +1,12 @@
 {
- "about": "The size and SHA-256 loopend.pack must have. build.py holds each build to them; build.py --update writes them anew.",
  "files": {
-  "loopend.pack": {
-   "bytes": 1848,
-   "sha256": "2c9e5b19527052645ec2b74fd54147a9a055e36c70c5e707ac60dce8bd52a639"
+  "loopend-mod.pack": {
+   "bytes": 2716,
+   "sha256": "4f0c0ffb621a3d51aefb282ec669d8faf781c734827f80a65a21f703ca7f6874"
+  },
+  "loop-end jump.pack": {
+   "bytes": 2812,
+   "sha256": "bdd0abadd68ed601f5ba0e1f2f79e8f567324300fc74de857f6b9b17025c0df2"
   }
  }
 }

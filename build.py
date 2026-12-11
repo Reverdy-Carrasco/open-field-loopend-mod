@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build loopend.pack with open-field's tools and headers, and hold it to the kept file.
+"""Build loop-end jump.pack with open-field's tools and headers, and hold it to the kept file.
 
   python -I build.py --open-field <your checkout of open-field> [--out out] [--update]
 
@@ -7,23 +7,22 @@ Run it from anywhere. It needs a checkout of open-field that has the commit open
 in that checkout's folder open-xy/ (open-field's docs/build.md says how to get it), or where --open-xy names it. It
 needs no firmware file and reads none.
 
-loopend is built as any pack by someone else is: with open-field's tools/, its linker scripts and the base's card
-header, and nothing else of open-field. They are taken out of the commit open-field.json names, never out of the
-checkout's working files, so the same sources give the same bytes whatever the checkout stands at. loopend's own
-profile of OS 1.7.3 (loopend/profile.json: its places, each with its checksum) is in this repository.
+loop-end jump is built as any pack by someone else is: with open-field's tools/, its linker scripts and the base's
+card header, and nothing else of open-field. They are taken out of the commit open-field.json names, never out of the
+checkout's working files, so the same sources give the same bytes whatever the checkout stands at. loop-end jump
+changes no place of the firmware and is built with open-field's own profile of OS 1.7.3 (profiles/op1f-1.7.3.json).
 
 What it does:
 
   1. makes a work folder, <out>/work: the tools, the linker scripts and the header of that commit, a link to the
-     toolchain, and the folder loopend/ beside them;
-  2. makes the table of places again from loopend/profile.json (tools/table_build.py) and the card from
-     loopend/recipe.json (tools/pack_build.py card), and holds each to the file in loopend/;
+     toolchain, and the folder loop-end-jump/ beside them;
+  2. makes the card from loop-end-jump/recipe.json (tools/pack_build.py card), and holds it to the file in the folder;
   3. builds the pack (tools/pack_build.py build3) and checks it (tools/pack_build.py check): a name the pack wants
      that no pack offers (a compiler's helper) would leave it out on a unit, so that stops the build;
-  4. holds the result to built.json and to loopend.pack at the top of this repository.
+  4. holds the result to built.json and to 'loop-end jump.pack' at the top of this repository.
 
 Answers 0 when the file is the kept one, 1 when it is not, 2 when it could not build. It writes only under the folder
---out names, which must be new or empty, and, with --update, built.json and loopend.pack.
+--out names, which must be new or empty, and, with --update, built.json, 'loop-end jump.pack' and the generated card.s.
 
 Standard library only. Adapted from the build.py of open-field-packs (https://github.com/LaP0573/open-field-packs, MIT,
 Copyright (c) 2026 open-field contributors), for one pack, its card, its table.
@@ -43,9 +42,9 @@ sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.abspath(__file__))
 KEPT = os.path.join(ROOT, "built.json")
 NAMED = os.path.join(ROOT, "open-field.json")
-DIR = "loopend"                 # the sources' folder, as the recipe names it
-STEM = "loopend"               # the stem of the made files: <stem>_table.s, <stem>_card.s, <stem>_pictures.s
-FILE = "loopend.pack"               # the pack's file
+DIR = "loop-end-jump"           # the sources' folder, as the recipe names it
+STEM = "loop-end-jump"          # the stem of the made files: <stem>_table.s, <stem>_card.s, <stem>_pictures.s
+FILE = "loop-end jump.pack"         # the pack's file (name matches recipe.json's "name", with the space)
 PICTURES = False          # the recipe has pictures: their directory is made again too
 OWN_PROFILE = False       # the pack changes places of the firmware: its own profile and table; else open-field's profile
 
@@ -103,24 +102,31 @@ def run(work, words, log):
         raise Problem("%s answered %d: %s says why" % (" ".join(words[:2]), done.returncode, log.name))
 
 
-def held(work, made, kept, how):
-    if read(os.path.join(work, made)) != read(os.path.join(ROOT, DIR, kept)):
-        raise Problem("%s/%s is not what %s gives: make it again (BUILDING.md)" % (DIR, kept, how))
+def held(work, made, kept, how, update=False):
+    made_path = os.path.join(work, made)
+    kept_path = os.path.join(ROOT, DIR, kept)
+    if read(made_path) != read(kept_path):
+        if update:
+            with open(kept_path, "wb") as f:
+                f.write(read(made_path))
+            print("updated   %-18s  from %s" % (kept, how))
+            return
+        raise Problem("%s/%s is not what %s gives: run with --update to refresh it (BUILDING.md)" % (DIR, kept, how))
 
 
-def build(named, work, log):
+def build(named, work, log, update=False):
     """The pack's bytes."""
     recipe = DIR + "/recipe.json"
     profile = DIR + "/profile.json" if OWN_PROFILE else "profiles/op1f-1.7.3.json"
     os.makedirs(os.path.join(work, "made"))
     if OWN_PROFILE:   # the table of places: table_build.py writes it beside the profile, in the work copy of the folder
         run(work, ["tools/table_build.py", "--profile", profile, "--all"], log)
-        held(work, "%s/%s_table.s" % (DIR, STEM), STEM + "_table.s", DIR + "/profile.json")
+        held(work, "%s/%s_table.s" % (DIR, STEM), STEM + "_table.s", DIR + "/profile.json", update)
     if PICTURES:
         run(work, ["tools/pack_build.py", "pictures", "--recipe", recipe, "--out", "made/pictures.s"], log)
-        held(work, "made/pictures.s", STEM + "_pictures.s", DIR + "/recipe.json")
+        held(work, "made/pictures.s", STEM + "_pictures.s", DIR + "/recipe.json", update)
     run(work, ["tools/pack_build.py", "card", "--recipe", recipe, "--out", "made/card.s"], log)
-    held(work, "made/card.s", STEM + "_card.s", DIR + "/recipe.json")
+    held(work, "made/card.s", STEM + "_card.s", DIR + "/recipe.json", update)
     out = os.path.join(work, "built", FILE)
     os.makedirs(os.path.dirname(out))
     run(work, ["tools/pack_build.py", "build3", "--recipe", recipe, "--profile", profile, "--out", out], log)
@@ -190,7 +196,7 @@ def main(argv=None):
         put_toolchain(args.open_xy or os.path.join(args.open_field, "open-xy"), work)
         put_pack(work)
         with open(os.path.join(out, "build.log"), "w", encoding="utf-8") as log:
-            data, check = build(named, work, log)
+            data, check = build(named, work, log, args.update)
         return hold(data, out, args.update, check)
     except (Problem, OSError, KeyError, ValueError) as problem:
         print("error: %s" % problem)

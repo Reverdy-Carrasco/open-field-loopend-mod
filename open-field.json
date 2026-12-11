@@ -1,9 +1,9 @@
 {
- "about": "What of open-field loopend is built with, and nothing else of it: its tools, its linker scripts and the base's card header (level 2), at this commit of open-field's main. build.py takes them from a checkout's history. loopend changes no place of the firmware, so it is built with open-field's own profile of OS 1.7.3, profiles/op1f-1.7.3.json, taken from the same commit.",
+ "about": "What of open-field loop-end jump is built with, and nothing else of it: its tools, its linker scripts and the base's card header (level 6, for the options ask), at this commit of open-field's main. build.py takes them from a checkout's history. loop-end jump changes no place of the firmware, so it is built with open-field's own profile of OS 1.7.3, profiles/op1f-1.7.3.json, taken from the same commit.",
  "repository": "https://github.com/LaP0573/open-field",
- "commit": "0a202aac2d72c55020e55896beda54d669dd63bd",
+ "commit": "5a1cd08bd3b1ebe3b976cf774059352f79169e61",
  "headers": [
-  "module/build_m2_card.h"
+  "module/build_r6e_card.h"
  ],
  "profiles": [
   "profiles/op1f-1.7.3.json"
