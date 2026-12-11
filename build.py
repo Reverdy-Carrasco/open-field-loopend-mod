@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build loopend-mod.pack with open-field's tools and headers, and hold it to the kept file.
+"""Build loop-end jump.pack with open-field's tools and headers, and hold it to the kept file.
 
   python -I build.py --open-field <your checkout of open-field> [--out out] [--update]
 
@@ -7,22 +7,22 @@ Run it from anywhere. It needs a checkout of open-field that has the commit open
 in that checkout's folder open-xy/ (open-field's docs/build.md says how to get it), or where --open-xy names it. It
 needs no firmware file and reads none.
 
-loopend-mod is built as any pack by someone else is: with open-field's tools/, its linker scripts and the base's card
-header, and nothing else of open-field. They are taken out of the commit open-field.json names, never out of the
-checkout's working files, so the same sources give the same bytes whatever the checkout stands at. loopend-mod changes
-no place of the firmware and is built with open-field's own profile of OS 1.7.3 (profiles/op1f-1.7.3.json).
+loop-end jump is built as any pack by someone else is: with open-field's tools/, its linker scripts and the base's
+card header, and nothing else of open-field. They are taken out of the commit open-field.json names, never out of the
+checkout's working files, so the same sources give the same bytes whatever the checkout stands at. loop-end jump
+changes no place of the firmware and is built with open-field's own profile of OS 1.7.3 (profiles/op1f-1.7.3.json).
 
 What it does:
 
   1. makes a work folder, <out>/work: the tools, the linker scripts and the header of that commit, a link to the
-     toolchain, and the folder loopend-mod/ beside them;
-  2. makes the card from loopend-mod/recipe.json (tools/pack_build.py card), and holds it to the file in loopend-mod/;
+     toolchain, and the folder loop-end-jump/ beside them;
+  2. makes the card from loop-end-jump/recipe.json (tools/pack_build.py card), and holds it to the file in the folder;
   3. builds the pack (tools/pack_build.py build3) and checks it (tools/pack_build.py check): a name the pack wants
      that no pack offers (a compiler's helper) would leave it out on a unit, so that stops the build;
-  4. holds the result to built.json and to loopend-mod.pack at the top of this repository.
+  4. holds the result to built.json and to 'loop-end jump.pack' at the top of this repository.
 
 Answers 0 when the file is the kept one, 1 when it is not, 2 when it could not build. It writes only under the folder
---out names, which must be new or empty, and, with --update, built.json, loopend-mod.pack and the generated card.s.
+--out names, which must be new or empty, and, with --update, built.json, 'loop-end jump.pack' and the generated card.s.
 
 Standard library only. Adapted from the build.py of open-field-packs (https://github.com/LaP0573/open-field-packs, MIT,
 Copyright (c) 2026 open-field contributors), for one pack, its card, its table.
@@ -42,9 +42,9 @@ sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.abspath(__file__))
 KEPT = os.path.join(ROOT, "built.json")
 NAMED = os.path.join(ROOT, "open-field.json")
-DIR = "loopend-mod"             # the sources' folder, as the recipe names it
-STEM = "loopend-mod"            # the stem of the made files: <stem>_table.s, <stem>_card.s, <stem>_pictures.s
-FILE = "loopend-mod.pack"           # the pack's file
+DIR = "loop-end-jump"           # the sources' folder, as the recipe names it
+STEM = "loop-end-jump"          # the stem of the made files: <stem>_table.s, <stem>_card.s, <stem>_pictures.s
+FILE = "loop-end jump.pack"         # the pack's file (name matches recipe.json's "name", with the space)
 PICTURES = False          # the recipe has pictures: their directory is made again too
 OWN_PROFILE = False       # the pack changes places of the firmware: its own profile and table; else open-field's profile
 

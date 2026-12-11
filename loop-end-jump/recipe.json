@@ -1,0 +1,34 @@
+{
+  "about": "loop-end jump: hold STOP, press SHIFT — the tape's head goes to the loop's end. The mirror of TE's hold-SHIFT + press-STOP (which steps the grid). We take STOP ourselves, emulate TE's own STOP (rolling: stops; idle: seeks to the loop's in), track STOP's hold, and on any SHIFT down during that hold raise the jump to the loop's out. TE's hold-STOP + arrow seeks continue to work (TE reads the keyboard controller's live bitmap, not our dispatched events). From any screen. With no loop, to the end of the last clip. Toggleable on/off from PACKS (shift + COM, T1), default on. No page, no picture, no place of the firmware.",
+  "name": "loop-end jump",
+  "version": 5,
+  "interface": 1,
+  "build": "loop_end_jump",
+  "sources": ["loop-end-jump/loop-end-jump.cpp", "loop-end-jump/loop-end-jump_card.s"],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 6,
+    "frame": "loop_end_jump_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "loop_end_jump_input",
+    "asks": [
+      {
+        "kind": "options",
+        "name": "loop-end-jump",
+        "changed": null,
+        "open": null,
+        "options": [
+          {"name": "stop+shift", "choices": null, "first": true, "category": "packs"}
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
