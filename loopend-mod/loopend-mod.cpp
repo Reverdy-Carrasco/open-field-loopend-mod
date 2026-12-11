@@ -25,7 +25,7 @@ extern "C" const Op1fCard op1f_card_loopend_mod OP1F_NAMED("op1f_card_loopend_mo
 
 // Imported weakly from the base. If the symbol is absent (a base too old to carry the door's key map), the
 // pointer is 0 and the gesture never fires — the pack simply does nothing.
-extern "C" volatile u32 op1f_door_keys[4] __attribute__((weak));
+extern "C" volatile u32 op1f_door_keys[4] OP1F_NAMED("op1f_door_keys") __attribute__((weak));
 enum { DOOR_KEYS_LOW = 0, DOOR_KEYS_HIGH = 1 };
 
 static const char LOG_FILE[] = "op1f/loopend-mod.cpp";
