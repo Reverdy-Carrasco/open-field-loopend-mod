@@ -21,7 +21,7 @@ op1f_card_loopend_mod_level:
 .global op1f_card_loopend_mod
 .type op1f_card_loopend_mod, STT_OBJECT
 op1f_card_loopend_mod:
-    .long 0x44524143, 64, 6, 1
+    .long 0x44524143, 64, 6, 2
     .ascii "loopend-mod"
     .fill 5, 1, 0
     .long loopend_mod_frame
@@ -48,8 +48,8 @@ op1f_card_loopend_mod_ask_0:
     .long 0
     .long 0
     .long 1
-    .ascii "double-stop"
-    .fill 5, 1, 0
+    .ascii "stop+shift"
+    .fill 6, 1, 0
     .long 66048
     .fill 8, 1, 0
     .fill 8, 1, 0
