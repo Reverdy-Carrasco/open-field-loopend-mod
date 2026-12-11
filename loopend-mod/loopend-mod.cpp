@@ -24,6 +24,7 @@ static const char LOG_FILE[] = "op1f/loopend-mod.cpp";
 struct Unit {
     static inline u32 w(u32 a) { return *(volatile u32*)a; }
     u32 rec() { return w(0x848ce528u); }
+    void set_rec(u32 v) { *(volatile u32*)0x848ce528u = v; }
     u32 transport() { return w(0x11905a04u); }
     int loop_in() { return (int)w(0x84c62220u); }
     int loop_out() { return (int)w(0x84c62224u); }
@@ -65,7 +66,7 @@ extern "C" void loopend_mod_frame(const Op1fFrame* f) OP1F_NAMED("loopend_mod_fr
 extern "C" void loopend_mod_frame(const Op1fFrame* f) {
     static u32 said;
     if (!f) return;
-    if (!said) { said = 1; op1f_log(3, LOG_FILE, 1, "loopend-mod 3: hold STOP + press SHIFT within %u ms puts the head at the loop's end (toggle: PACKS > loopend > stop+shift)", (u32)LE_WINDOW_MS); }
+    if (!said) { said = 1; op1f_log(3, LOG_FILE, 1, "loopend-mod 4: hold STOP + press SHIFT within %u ms puts the head at the loop's end (toggle: PACKS > loopend > stop+shift)", (u32)LE_WINDOW_MS); }
     if (st.asked == st.done) return;
     const int before = (int)(Unit::w(0x11905a18u) >> 6);
     const u32 waited = st.tries;

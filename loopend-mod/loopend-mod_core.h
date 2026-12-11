@@ -73,6 +73,10 @@ template <class Io> static int le_target(Io& io) {
 template <class Io> static int le_frame(LeState& s, Io& io, int* to) {
     const le_u32 asked = s.asked;
     if (asked == s.done) return 0;
+    // Force TE's "stopping" (1) → "idle" (0), what TE's own STOP up handler does. Without this, the jump
+    // would wait until the user releases STOP (whose up TE sees, not us), which looks like a delayed trigger.
+    // Safe: a single volatile word write, same op TE's own handler makes.
+    if (io.rec() == 1u) io.set_rec(0u);
     if (io.rec() != 0u || io.transport() != 0u) {                                     // TE still stops the tape
         if (++s.tries < (le_u32)LE_TRIES) return 0;
         s.done = asked; s.tries = 0; s.gave_up++;
